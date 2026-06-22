@@ -134,10 +134,31 @@ def wait_for_ollama(timeout: int = 30):
     raise RuntimeError("Ollama did not become ready in time")
 
 def classify_status(command: str, output: str) -> str:
+    # error_keywords = ['error', 'not found', 'no such', 'denied', 'failed',
+    #                   'cannot', 'invalid', 'unrecognized', 'command not found']
     """Classify command status purely in Python — never trust LLM for this."""
-    error_keywords = ['error', 'not found', 'no such', 'denied', 'failed',
-                      'cannot', 'invalid', 'unrecognized', 'command not found']
-    if any(kw in output.lower() for kw in error_keywords):
+    
+    # 1. EARLY EXIT: Ignore errors if the user is just asking for help/manuals
+    if any(flag in command for flag in ['--help', '-h']) or command.startswith('man '):
+        return 'success'
+
+    output_lower = output.lower()
+    error_phrases = [
+        'command not found',
+        'no such file or directory',
+        'permission denied',
+        'unrecognized option',
+        'invalid option',
+        'syntax error',
+        'is a directory',
+        'no space left on device'
+    ]
+    if any(phrase in output_lower for phrase in error_phrases):
+        return 'error'
+    
+    # If the output explicitly starts with "error:" or "fatal:" (common in git, gcc, etc.)
+    stripped_output = output_lower.strip()
+    if stripped_output.startswith('error:') or stripped_output.startswith('fatal:'):
         return 'error'
     # cd, mkdir, rm etc. produce no output on success — that's fine
     no_output_ok = ['cd', 'mkdir', 'rm', 'rmdir', 'mv', 'cp', 'chmod',
