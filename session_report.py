@@ -141,6 +141,10 @@ def classify_status(command: str, output: str) -> str:
     # 1. EARLY EXIT: Ignore errors if the user is just asking for help/manuals
     if any(flag in command for flag in ['--help', '-h']) or command.startswith('man '):
         return 'success'
+    # 2. CANCELED / INTERRUPTED COMMANDS: Look for Ctrl+C
+    # We check both the literal '^C' string and the raw ASCII interrupt character (\x03)
+    if '^C' in output or '\x03' in output or command.endswith('^C'):
+        return 'stopped'
 
     output_lower = output.lower()
     error_phrases = [
