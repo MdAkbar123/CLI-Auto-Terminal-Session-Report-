@@ -57,7 +57,7 @@ Terminal exits  ──► EXIT trap fires
                  ├─ strip_ansi()          — remove escape codes & VS Code markers
                  ├─ process_line_editing() — resolve backspaces/carriage returns
                  ├─ parse_session()        — extract commands + outputs via regex
-                 ├─ classify_status()      — Python-only: success / error / warning
+                 ├─ classify_status()      — Python-only: success / error / stopped / warning
                  ├─ build_prompt()         — send only commands + errors to LLM
                  ├─ query_ollama()         — local qwen2.5:3b via REST API
                  └─ render_pdf() / render_docx()
